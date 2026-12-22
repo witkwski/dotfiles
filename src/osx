@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-src_path="$(dirname $(greadlink -f $BASH_SOURCE))"
-
 # remove last login message
 touch ~/.hushlogin
 

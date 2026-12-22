@@ -8,14 +8,7 @@ _print_header() {
 sudo -v
 
 # prepare
-case $(uname) in
-  'Darwin')
-    full_path="$(dirname $(greadlink -f $BASH_SOURCE))"
-    ;;
-  'Linux')
-    full_path="$(dirname $(readlink -f $0))"
-    ;;
-esac
+full_path="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 
 # packages
 _print_header 'installing packages:'
@@ -23,31 +16,32 @@ declare -a common_packages=(
   'zsh'
   'tmux'
   'tree'
-  'coreutils'
 )
 
 case $(uname) in
   'Darwin')
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    if ! command -v brew >/dev/null 2>&1; then
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-    for package in "${common_packages[@]}"
-    do
-      brew install $package
-    done
+      for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        [ -x "$brew_bin" ] && eval "$("$brew_bin" shellenv)" && break
+      done
+    fi
+
+    brew install "${common_packages[@]}"
     ;;
   'Linux')
     sudo apt-get update
-
-    for package in "${common_packages[@]}"
-    do
-      sudo apt-get install $package
-    done
+    sudo apt-get install -y "${common_packages[@]}"
     ;;
 esac
 
 # change shell to zsh
 _print_header 'changing shell:'
-chsh -s '/bin/zsh'
+case $(uname) in
+  'Darwin') chsh -s '/bin/zsh' ;;
+  'Linux')  chsh -s "$(command -v zsh)" ;;
+esac
 
 # os specific settings
 _print_header 'os specific settings:'

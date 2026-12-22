@@ -3,24 +3,17 @@
 backup_folder='.old_dots_backup'
 
 _backup_file() {
-  if [ -f "$HOME/$1" ]
+  if [ -f "$HOME/$1" ] && [ ! -L "$HOME/$1" ]
   then
     cp "$HOME/$1" "$HOME/$backup_folder"
   fi
 }
 
 _build_symlink() {
-  ln -fs "$dots_folder/$1" $HOME
+  ln -fs "$dots_folder/$1" "$HOME"
 }
 
-case $(uname) in
-  'Darwin')
-    dots_folder="$(dirname $(greadlink -f $BASH_SOURCE))/home"
-    ;;
-  'Linux')
-    dots_folder="$(dirname $(readlink -f $0))/src/home"
-    ;;
-esac
+dots_folder="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/home"
 
 declare -a files=(
   '.tmux.conf'
@@ -34,7 +27,7 @@ fi
 
 for file in "${files[@]}"
 do
-  _backup_file $file
-  _build_symlink $file
+  _backup_file "$file"
+  _build_symlink "$file"
   printf "$file symlinked to $HOME\n"
 done
